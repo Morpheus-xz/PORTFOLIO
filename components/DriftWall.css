@@ -1,0 +1,173 @@
+.drift-wall {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  perspective: var(--dw-perspective, 1200px);
+  perspective-origin: 50% 50%;
+  --dw-tile-w: 240px;
+  --dw-tile-h: 170px;
+  --dw-gap: 16px;
+  --dw-radius: 8px;
+  --dw-lift: 48px;
+  --dw-dim: 0.6;
+  --dw-gray: 1;
+  --dw-overlay: var(--color-ink, #05050a);
+  --dw-edge: 30%;
+  -webkit-mask-image:
+    radial-gradient(ellipse 78% 82% at 50% 46%, #000 var(--dw-edge), transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(ellipse 78% 82% at 50% 46%, #000 var(--dw-edge), transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 22%, #000 68%, transparent 100%);
+  mask-composite: intersect;
+}
+
+/* Engines without standard mask-composite (older Safari): a single radial mask still fades every edge. */
+@supports not (mask-composite: intersect) {
+  .drift-wall {
+    -webkit-mask-image: radial-gradient(ellipse 72% 76% at 50% 50%, #000 var(--dw-edge), transparent 100%);
+    -webkit-mask-composite: initial;
+  }
+}
+
+.drift-wall__plane {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: row;
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+}
+
+.drift-wall__col {
+  position: relative;
+  width: calc(var(--dw-tile-w) + var(--dw-gap));
+  transform-style: preserve-3d;
+}
+
+.drift-wall__track {
+  display: flex;
+  flex-direction: column;
+  transform-style: preserve-3d;
+}
+
+/* will-change only while the wall is on screen. */
+.drift-wall.is-live .drift-wall__plane,
+.drift-wall.is-live .drift-wall__track {
+  will-change: transform;
+}
+
+.drift-wall__tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: calc(var(--dw-tile-h) + var(--dw-gap));
+  flex: 0 0 auto;
+  outline: none;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.drift-wall__inner {
+  position: absolute;
+  inset: calc(var(--dw-gap) / 2);
+  display: block;
+  border-radius: var(--dw-radius);
+  border: 1px solid var(--line, rgba(255, 255, 255, 0.08));
+  overflow: hidden;
+  background: var(--card, #0a0a10);
+  opacity: 1;
+  transform: translateZ(0);
+  pointer-events: none;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drift-wall__tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(var(--dw-gray)) brightness(var(--dw-dim));
+  transition: filter 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.drift-wall__overlay {
+  position: absolute;
+  inset: 0;
+  background: var(--dw-overlay);
+  opacity: 0.42;
+  pointer-events: none;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Caption (certificate name + issuer) on the active tile only. */
+.drift-wall__caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 1.75rem 0.8rem 0.65rem;
+  background: linear-gradient(180deg, transparent, rgba(5, 5, 10, 0.94));
+  opacity: 0;
+  translate: 0 6px;
+  transition:
+    opacity 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    translate 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.drift-wall__caption-title {
+  color: var(--text, #f5f5f5);
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.drift-wall__caption-sub {
+  color: var(--violet, #b19eef);
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.drift-wall__tile.is-active .drift-wall__inner,
+.drift-wall__tile:focus-visible .drift-wall__inner {
+  opacity: 1;
+  transform: translateZ(var(--dw-lift));
+  border-color: rgb(var(--violet-rgb, 177 158 239) / 0.45);
+}
+
+.drift-wall__tile.is-active img,
+.drift-wall__tile:focus-visible img {
+  filter: grayscale(0) brightness(1);
+}
+
+.drift-wall__tile.is-active .drift-wall__overlay,
+.drift-wall__tile:focus-visible .drift-wall__overlay {
+  opacity: 0;
+}
+
+.drift-wall__tile.is-active .drift-wall__caption,
+.drift-wall__tile:focus-visible .drift-wall__caption {
+  opacity: 1;
+  translate: 0 0;
+}
+
+.drift-wall__tile:focus-visible .drift-wall__inner {
+  outline: 2px solid var(--violet, #b19eef);
+  outline-offset: 2px;
+}
+
+/* An opaque stage prevents the page-wide light from shining through the masked tile edges. */
+#certifications .certificate-wall-stage {
+  isolation: isolate;
+  background: radial-gradient(ellipse 75% 65% at 50% 48%, #05050a 42%, rgba(5, 5, 10, .96) 64%, transparent 92%);
+}

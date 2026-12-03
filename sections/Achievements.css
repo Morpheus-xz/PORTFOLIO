@@ -1,0 +1,193 @@
+.serpent {
+  position: relative;
+  padding-block: 1.5rem;
+}
+
+.serpent-svg {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.serpent-track {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 1.5;
+  stroke-dasharray: 2 8;
+  stroke-linecap: round;
+}
+
+.serpent-path {
+  fill: none;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 6px rgb(var(--glow-rgb) / 0.55));
+}
+
+.serpent-node {
+  position: absolute;
+  z-index: 1;
+  width: 14px;
+  height: 14px;
+  margin: -7px 0 0 -7px;
+  border: 1.5px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background: #07070c;
+  pointer-events: none;
+  transition:
+    background-color 0.45s var(--ease-out),
+    border-color 0.45s var(--ease-out),
+    scale 0.45s var(--ease-out);
+}
+
+/* Travelling marker: lifted off the path with a soft glow. Positioned via transform (x/y) only. */
+.serpent-marker {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, var(--violet) 45%, var(--glow) 100%);
+  box-shadow:
+    0 0 0 5px rgb(var(--glow-rgb) / 0.18),
+    0 0 22px 4px rgb(var(--glow-rgb) / 0.6),
+    0 6px 14px rgba(0, 0, 0, 0.6);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s var(--ease-out);
+}
+
+.serpent-list {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 1.75rem;
+}
+
+.serpent-item {
+  position: relative;
+  padding-left: 3.5rem;
+}
+
+.serpent-card {
+  overflow: hidden;
+  background: #0a0910;
+}
+
+.motion-ok .serpent-card {
+  opacity: 0;
+}
+
+.serpent-media {
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: #12101a;
+}
+
+.serpent-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale 0.8s var(--ease-out);
+}
+
+.serpent-card:hover .serpent-media img {
+  scale: 1.04;
+}
+
+.serpent-body {
+  padding: 1.1rem 1.25rem 1.25rem;
+}
+
+.serpent-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--cyan);
+}
+
+.serpent-meta span {
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.serpent-title {
+  margin-top: 0.5rem;
+  font-size: clamp(1.02rem, 0.95rem + 0.3vw, 1.15rem);
+  font-weight: 600;
+  line-height: 1.3;
+  color: #fff;
+}
+
+.serpent-org {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  color: var(--violet);
+}
+
+.serpent-desc {
+  display: -webkit-box;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  font-size: 0.86rem;
+  font-weight: 300;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.serpent-item.is-active .serpent-card {
+  border-color: rgb(var(--violet-rgb) / 0.25);
+}
+
+.serpent-node.is-active {
+  border-color: var(--violet);
+  background: var(--glow);
+  scale: 1.25;
+}
+
+@media (min-width: 720px) {
+  .serpent-list {
+    gap: 2rem;
+  }
+
+  .serpent-item {
+    width: 46%;
+    padding-left: 0;
+  }
+
+  /* Compact horizontal block: photo beside the text keeps the whole path short. */
+  .serpent-card {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+  }
+
+  .serpent-media {
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 168px;
+    border-bottom: 0;
+    border-right: 1px solid rgba(255, 255, 255, 0.07);
+  }
+
+  .serpent-item--right {
+    align-self: flex-end;
+  }
+
+  .serpent-node {
+    width: 16px;
+    height: 16px;
+    margin: -8px 0 0 -8px;
+  }
+}

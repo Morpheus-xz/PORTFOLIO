@@ -1,0 +1,48 @@
+.experience-section {
+  isolation: isolate;
+}
+
+.experience-entry-veil {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: min(22vh, 15rem);
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #000 0%, rgba(0, 0, 0, 0.66) 18%, transparent 100%),
+    radial-gradient(ellipse at 50% 0%, rgba(177, 158, 239, 0.16), transparent 56%);
+}
+
+.experience-entry-veil::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 1rem;
+  width: min(34rem, 72vw);
+  height: 1px;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, transparent, rgba(177, 158, 239, 0.58), rgba(3, 179, 195, 0.28), transparent);
+  box-shadow: 0 0 20px rgba(177, 158, 239, 0.16);
+  animation: experience-entry-line 4.8s cubic-bezier(0.5, 0, 0.2, 1) infinite;
+}
+
+@keyframes experience-entry-line {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: translateX(-50%) scaleX(0.74);
+  }
+  44%,
+  58% {
+    opacity: 0.72;
+    transform: translateX(-50%) scaleX(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .experience-entry-veil::after {
+    animation: none;
+  }
+}

@@ -1,95 +1,16 @@
-
 import React from 'react';
-import ProfileCard from '../components/ProfileCard';
-import GhostCursor from '../components/GhostCursor';
+import { ArrowUp, ArrowUpRight, Mail } from 'lucide-react';
+import { scrollToTarget } from '../lib/motion';
 
-const Contact: React.FC = () => {
-  const sectionRef = React.useRef<HTMLElement>(null);
-  const isSafari = React.useMemo(() => {
-    if (typeof navigator === 'undefined') return false;
-    const ua = navigator.userAgent;
-    return /Safari/i.test(ua) && !/Chrome|CriOS|Edg|OPR|FxiOS/i.test(ua);
-  }, []);
+const EMAIL = 'vedanshagarwaldpr1234@gmail.com';
 
-  return (
-    <section 
-      id="contact"
-      ref={sectionRef}
-      className="relative min-h-screen w-full flex flex-col items-center justify-center bg-black overflow-hidden"
-    >
-      <GhostCursor 
-        color="#B19EEF"
-        brightness={isSafari ? 0.68 : 0.82}
-        trailLength={32}
-        inertia={0.44}
-        bloomStrength={isSafari ? 0.016 : 0.032}
-        bloomRadius={isSafari ? 0.34 : 0.5}
-        bloomThreshold={isSafari ? 0.24 : 0.18}
-        fadeDelayMs={1000}
-        fadeDurationMs={1500}
-        zIndex={1}
-        edgeIntensity={isSafari ? 0.08 : 0.12}
-        grainIntensity={isSafari ? 0.006 : 0.01}
-        maxDevicePixelRatio={isSafari ? 0.3 : 0.35}
-        targetPixels={isSafari ? 600000 : 850000}
-      />
-      
-      <div className="relative z-10 w-full max-w-6xl px-4 flex flex-col md:flex-row items-center justify-around gap-12 py-20">
-        <div className="relative z-30 max-w-md rounded-2xl border border-white/10 bg-black/35 px-6 py-7 text-center md:text-left pointer-events-auto backdrop-blur-md shadow-[0_20px_70px_rgba(0,0,0,0.55)]">
-          <h2 className="text-5xl md:text-7xl font-bold tracking-tighter leading-none mb-6">
-            Let's Make <span className="text-white/70">Magic.</span>
-          </h2>
-          <p className="text-lg text-white/75 font-light leading-relaxed mb-10">
-            Available for freelance, full-time positions, or just to chat about the latest in AI and Design.
-          </p>
-          <div className="flex flex-wrap gap-4 md:gap-6 mt-4">
-            <a
-              href="https://github.com/Morpheus-xz"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pointer-events-auto relative z-40 rounded-md border border-transparent px-3 py-1 text-xs uppercase tracking-widest text-[#CFC0FF] opacity-85 transition-all duration-300 hover:border-[#B19EEF]/60 hover:bg-[#B19EEF]/25 hover:text-white hover:opacity-100 hover:shadow-[0_0_24px_rgba(177,158,239,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B19EEF]/70"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://www.linkedin.com/in/vedanshagarwal9821"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="pointer-events-auto relative z-40 rounded-md border border-transparent px-3 py-1 text-xs uppercase tracking-widest text-[#CFC0FF] opacity-85 transition-all duration-300 hover:border-[#B19EEF]/60 hover:bg-[#B19EEF]/25 hover:text-white hover:opacity-100 hover:shadow-[0_0_24px_rgba(177,158,239,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B19EEF]/70"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="mailto:vedanshagarwaldpr1234@gmail.com"
-              className="pointer-events-auto relative z-40 rounded-md border border-transparent px-3 py-1 text-xs uppercase tracking-widest text-[#CFC0FF] opacity-85 transition-all duration-300 hover:border-[#B19EEF]/60 hover:bg-[#B19EEF]/25 hover:text-white hover:opacity-100 hover:shadow-[0_0_24px_rgba(177,158,239,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B19EEF]/70"
-            >
-              Email
-            </a>
-            <a
-              href="/Vedansh_Agarwal_Resume.pdf"
-              download
-              className="pointer-events-auto relative z-40 rounded-md border border-transparent px-3 py-1 text-xs uppercase tracking-widest text-[#CFC0FF] opacity-85 transition-all duration-300 hover:border-[#B19EEF]/60 hover:bg-[#B19EEF]/25 hover:text-white hover:opacity-100 hover:shadow-[0_0_24px_rgba(177,158,239,0.35)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B19EEF]/70"
-            >
-              Resume
-            </a>
-          </div>
-        </div>
-
-        <div className="relative z-20 pointer-events-auto">
-          <ProfileCard 
-            onContactClick={() => window.open('mailto:hello@vedansh.dev')}
-            behindGlowColor="rgba(177, 158, 239, 0.2)"
-            innerGradient="linear-gradient(145deg, #0a0a0a 0%, #2D1B4E 100%)"
-            enableTilt={false}
-          />
-        </div>
-      </div>
-
-      <footer className="absolute bottom-8 left-0 right-0 text-center text-[11px] md:text-xs uppercase tracking-[0.28em] text-white/75 opacity-80 drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)] pointer-events-none">
-        &copy; 2026 Vedansh Agarwal — Designed & Developed by Vedansh Agarwal
-      </footer>
-    </section>
-  );
-};
-
-export default Contact;
+export default function Contact() {
+  return <section id="contact" aria-labelledby="contact-title" className="section contact-section">
+    <div className="section-inner">
+      <div data-reveal className="contact-heading"><p className="section-heading-label"><span>09</span>Next, let’s make something</p><h2 id="contact-title">Have a good<br /><span>problem?</span><a href={`mailto:${EMAIL}`} aria-label="Email Vedansh"><ArrowUpRight aria-hidden="true" /></a></h2></div>
+      <div className="contact-bottom"><p>Open to internships, full-time roles<br />and interesting collaborations.</p><a className="contact-email" href={`mailto:${EMAIL}`}><Mail size={18} aria-hidden="true" />{EMAIL}</a></div>
+      <div className="contact-links"><a href="https://github.com/Morpheus-xz" target="_blank" rel="noopener noreferrer">GitHub<ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a><a href="https://www.linkedin.com/in/vedanshagarwal9821" target="_blank" rel="noopener noreferrer">LinkedIn<ArrowUpRight size={15} aria-hidden="true" /><span className="sr-only"> (opens in a new tab)</span></a><a href="/Vedansh_Agarwal_Resume.pdf" download>Resume<ArrowUpRight size={15} aria-hidden="true" /></a></div>
+      <footer className="portfolio-footer"><span>© {new Date().getFullYear()} Vedansh Agarwal</span><span>Thoughtfully built. Always evolving.</span><button type="button" onClick={() => scrollToTarget(0)}>Back to top<ArrowUp size={14} aria-hidden="true" /></button></footer>
+    </div>
+  </section>;
+}

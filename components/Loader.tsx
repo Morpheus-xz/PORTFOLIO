@@ -1,5 +1,4 @@
-
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
 interface LoaderProps {
@@ -7,21 +6,30 @@ interface LoaderProps {
   onComplete: () => void;
 }
 
+/**
+ * Animates the static #boot-splash markup from index.html in place instead of rendering a copy.
+ * Keeping one element for the whole intro means its first paint (before JS) stays the page's LCP.
+ */
 const Loader: React.FC<LoaderProps> = ({ onRevealApp, onComplete }) => {
-  const counterRef = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLDivElement>(null);
   const completionTriggeredRef = useRef(false);
-  const [count, setCount] = useState(0);
 
   useEffect(() => {
+    const splash = document.getElementById('boot-splash');
+    const counter = splash?.querySelector<HTMLElement>('.count');
+    if (!splash || !counter) {
+      onRevealApp();
+      onComplete();
+      return;
+    }
+
     const ctx = gsap.context(() => {
       const obj = { value: 0 };
       gsap.to(obj, {
         value: 100,
-        duration: 3.8,
-        ease: "power1.inOut",
+        duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 1.2,
+        ease: 'power1.inOut',
         onUpdate: () => {
-          setCount(Math.floor(obj.value));
+          counter.textContent = `${Math.floor(obj.value)}%`;
         },
         onComplete: () => {
           if (completionTriggeredRef.current) return;
@@ -31,44 +39,19 @@ const Loader: React.FC<LoaderProps> = ({ onRevealApp, onComplete }) => {
           onRevealApp();
 
           const tl = gsap.timeline();
-          tl.to(counterRef.current, {
-            scale: 0.82,
-            opacity: 0,
-            filter: 'blur(6px)',
-            duration: 0.55,
-            ease: "power3.inOut"
-          }, 0);
-          tl.to(containerRef.current, {
-            opacity: 0,
-            duration: 0.55,
-            ease: "power3.inOut"
-          }, 0.04);
-          tl.call(() => onComplete());
-        }
+          tl.to(counter, { scale: 0.82, opacity: 0, filter: 'blur(6px)', duration: 0.55, ease: 'power3.inOut' }, 0);
+          tl.to(splash, { opacity: 0, duration: 0.55, ease: 'power3.inOut' }, 0.04);
+          tl.call(() => {
+            splash.remove();
+            onComplete();
+          });
+        },
       });
     });
     return () => ctx.revert();
   }, [onComplete, onRevealApp]);
 
-  return (
-    <div 
-      ref={containerRef}
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-black overflow-hidden"
-    >
-      <div className="relative text-center">
-        <div 
-          ref={counterRef}
-          className="text-8xl md:text-[12rem] font-bold tracking-tighter text-[#F5F5F5]"
-          style={{ fontFamily: "'Space Grotesk', sans-serif" }}
-        >
-          {count}%
-        </div>
-        <div className="text-xs uppercase tracking-[0.4em] opacity-40 mt-4">
-          Architecting Reality
-        </div>
-      </div>
-    </div>
-  );
+  return null;
 };
 
 export default Loader;

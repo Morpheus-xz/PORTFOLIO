@@ -1,142 +1,75 @@
-
-import React, { useRef, useLayoutEffect } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Points, PointMaterial } from '@react-three/drei';
-import * as THREE from 'three';
+import React, { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowDown, ArrowDownRight, Download } from 'lucide-react';
+import { prefersReducedMotion, scrollToTarget } from '../lib/motion';
 
-const PixelSnow: React.FC = () => {
-  const ref = useRef<THREE.Points>(null!);
-  const [positions] = React.useState(() => {
-    const pos = new Float32Array(5000 * 3);
-    for (let i = 0; i < 5000; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 10;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 10;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 10;
-    }
-    return pos;
-  });
+gsap.registerPlugin(ScrollTrigger);
 
-  useFrame((_state, delta) => {
-    if (ref.current) {
-      ref.current.rotation.y += delta * 0.05;
-      ref.current.position.y -= delta * 0.15;
-      if (ref.current.position.y < -5) ref.current.position.y = 5;
-    }
-  });
+const HeroScene = React.lazy(() => import('./HeroScene'));
 
-  return (
-    <Points positions={positions} ref={ref}>
-      <PointMaterial
-        transparent
-        color="#ffffff"
-        size={0.012}
-        sizeAttenuation={true}
-        depthWrite={false}
-        blending={THREE.AdditiveBlending}
-      />
-    </Points>
-  );
-};
+class SceneBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? null : this.props.children; }
+}
 
-const Hero: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null!);
-  const textRef = useRef<HTMLDivElement>(null!);
-  const [backgroundReady, setBackgroundReady] = React.useState(false);
-  const [isVisible, setIsVisible] = React.useState(true);
-
-  // Performance: Pause heavy WebGL canvas when user scrolls past Hero
-  React.useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => setIsVisible(entry.isIntersecting),
-      { rootMargin: '300px 0px', threshold: 0 }
-    );
-    if (containerRef.current) observer.observe(containerRef.current);
-    return () => observer.disconnect();
+export default function Hero({ revealed = true }: { revealed?: boolean }) {
+  const root = useRef<HTMLElement>(null);
+  const cosmos = useRef<HTMLDivElement>(null);
+  const transition = useRef({ progress: 0 });
+  const [active, setActive] = useState(true);
+  const [showScene, setShowScene] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setShowScene(!mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    // Keep the fixed scene alive during the handover to About, then stop its render loop.
+    const observer = new IntersectionObserver(([entry]) => setActive(entry.isIntersecting && !document.hidden), { rootMargin: '80% 0px 0px' });
+    if (root.current) observer.observe(root.current);
+    const onVisibility = () => { if (document.hidden) setActive(false); else setActive((root.current?.getBoundingClientRect().bottom ?? 0) > -window.innerHeight * .8); };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => { observer.disconnect(); mq.removeEventListener('change', update); document.removeEventListener('visibilitychange', onVisibility); };
   }, []);
-
   useLayoutEffect(() => {
-    if (!backgroundReady) return;
-
+    if (!revealed || prefersReducedMotion()) return;
+    const update = (progress: number) => {
+      transition.current.progress = progress;
+    };
+    const trigger = ScrollTrigger.create({
+      trigger: root.current, start: 'top top', end: 'bottom top-=35%',
+      onUpdate: (self) => update(self.progress),
+      onRefresh: (self) => update(self.progress),
+    });
+    update(trigger.progress);
+    return () => trigger.kill();
+  }, [revealed]);
+  useLayoutEffect(() => {
+    if (!revealed || prefersReducedMotion()) return;
     const ctx = gsap.context(() => {
-      // Initial Reveal (Zoom In)
-      gsap.from(".reveal-text", {
-        scale: 0.8,
-        y: 20,
-        opacity: 0,
-        duration: 2.0,
-        stagger: 0.1,
-        ease: "expo.out",
-        delay: 0.1
-      });
-
-      // Parallax Effect
-      gsap.to(textRef.current, {
-        yPercent: 50,
-        ease: "none",
-        scrollTrigger: {
-          trigger: containerRef.current,
-          start: "top top",
-          end: "bottom top",
-          scrub: true,
-        }
-      });
-
-      // Premium Slide-Over Transition
-      ScrollTrigger.create({
-        trigger: containerRef.current,
-        start: "top top",
-        end: "+=100%", 
-        pin: true,
-        pinSpacing: false,
-        pinType: "transform" // Critical: prevents position:fixed which destroys WebGL compositing on un-pin
-      });
-    }, containerRef);
-
+      gsap.from('.hero-name-line > span', { yPercent: 105, duration: 1.15, stagger: .12, ease: 'power4.out' });
+      gsap.from('.hero-intro, .hero-actions', { opacity: 0, y: 16, duration: .8, delay: .45, stagger: .1 });
+    }, root);
     return () => ctx.revert();
-  }, [backgroundReady]);
-
+  }, [revealed]);
   return (
-    <section id="home" ref={containerRef} className="relative h-screen w-full flex items-center justify-center overflow-hidden bg-black">
-      <div className={`absolute inset-0 z-0 transition-opacity duration-700 will-change-transform ${backgroundReady ? 'opacity-100' : 'opacity-0'}`}>
-        <Canvas
-          camera={{ position: [0, 0, 5] }}
-          dpr={1}
-          frameloop={isVisible ? 'always' : 'never'}
-          onCreated={() => setBackgroundReady(true)}
-        >
-          <PixelSnow />
-        </Canvas>
+    <section id="home" ref={root} className="hero-stage" aria-labelledby="hero-title">
+      <div ref={cosmos} className="hero-cosmos hero-cosmos--transition" style={{ visibility: active ? 'visible' : 'hidden', opacity: .75 }} aria-hidden="true">
+        {showScene && <SceneBoundary><Suspense fallback={null}><HeroScene active={active} transition={transition} onReady={() => {}} /></Suspense></SceneBoundary>}
       </div>
-
-      <div ref={textRef} className="relative z-10 text-center px-6 select-none pointer-events-none will-change-transform" style={{ visibility: backgroundReady ? 'visible' : 'hidden' }}>
-        <div className="reveal-container mb-2 overflow-hidden">
-          <h1 className="reveal-text font-syncopate text-5xl md:text-[10rem] font-bold leading-none tracking-tighter text-[#F5F5F5] uppercase">
-            Vedansh Agarwal
-          </h1>
-        </div>
-        <div className="reveal-container overflow-hidden">
-          <p className="reveal-text text-[8px] md:text-sm tracking-[0.6em] text-white/40 uppercase font-light">
-            Data Scientist | Machine Learning | Deep Learning | Gen-AI
-          </p>
+      <div className="hero-halo" aria-hidden="true" />
+      <div className="hero-content section-inner">
+        <h1 id="hero-title" className="hero-name" aria-label="Vedansh Agarwal">
+          <span className="hero-name-line" aria-hidden="true"><span>VEDANSH</span></span>
+          <span className="hero-name-line hero-name-outline" aria-hidden="true"><span>AGARWAL<span className="hero-period">.</span></span></span>
+        </h1>
+        <div className="hero-bottom">
+          <p className="hero-intro">Working at the intersection of artificial intelligence,<br /><span>software engineering and data science.</span></p>
+          <div className="hero-actions"><button type="button" onClick={() => scrollToTarget('#projects')} className="hero-work-link">Explore my work<ArrowDownRight size={22} aria-hidden="true" /></button><a href="/Vedansh_Agarwal_Resume.pdf" download className="hero-resume"><Download size={15} aria-hidden="true" />Resume</a></div>
         </div>
       </div>
-
-      <a
-        href="/Vedansh_Agarwal_Resume.pdf"
-        download
-        className="absolute bottom-28 left-1/2 -translate-x-1/2 z-20 pointer-events-auto inline-flex items-center rounded-full border border-[#B19EEF]/55 bg-[#B19EEF]/12 px-7 py-3 text-[10px] font-bold uppercase tracking-[0.2em] text-[#F5F5F5] transition-all duration-300 hover:scale-105 hover:border-[#B19EEF] hover:bg-[#B19EEF]/28 hover:shadow-[0_0_20px_rgba(177,158,239,0.32)] active:scale-95"
-      >
-        Download Resume
-      </a>
-
-      <div className="absolute bottom-12 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-4 opacity-50">
-        <div className="w-[1px] h-12 bg-gradient-to-b from-transparent via-white/50 to-transparent" />
-        <span className="text-[7px] tracking-[0.5em] text-white uppercase">Scroll</span>
-      </div>
+      <button type="button" onClick={() => scrollToTarget('#about')} className="hero-scroll" aria-label="Scroll to about"><ArrowDown size={16} />Scroll to discover</button>
     </section>
   );
-};
-
-export default Hero;
+}

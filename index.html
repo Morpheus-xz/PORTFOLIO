@@ -3,111 +3,87 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Vedansh Agarwal | AI & Software Engineer Portfolio</title>
+  <meta name="description" content="Vedansh Agarwal — AI-focused software engineer building machine learning systems, LLM-powered products and production-ready backends. Projects, experience, achievements and live competitive programming stats." />
+  <meta name="author" content="Vedansh Agarwal" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="color-scheme" content="dark" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <title>Vedansh Agarwal | Portfolio</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Space+Grotesk:wght@300;500;700&family=Syncopate:wght@400;700&display=swap"
-    rel="stylesheet">
+  <link rel="canonical" href="https://portthefolio.netlify.app/" />
+
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://portthefolio.netlify.app/" />
+  <meta property="og:title" content="Vedansh Agarwal | AI & Software Engineer" />
+  <meta property="og:description" content="Machine learning systems, LLM-powered products and production-ready backends. Explore projects, experience and live coding stats." />
+  <meta property="og:image" content="https://portthefolio.netlify.app/profile.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Vedansh Agarwal | AI & Software Engineer" />
+  <meta name="twitter:description" content="Machine learning systems, LLM-powered products and production-ready backends." />
+  <meta name="twitter:image" content="https://portthefolio.netlify.app/profile.jpg" />
+
   <style>
-    #boot-splash {
-      position: fixed;
-      inset: 0;
-      z-index: 2147483647;
-      background: #000;
-    }
-
-    /* Lenis Recommended CSS */
-    html.lenis,
-    html.lenis body {
-      height: auto;
-    }
-
-    .lenis.lenis-smooth {
-      scroll-behavior: auto !important;
-    }
-
-    .lenis.lenis-smooth [data-lenis-prevent] {
-      overscroll-behavior: contain;
-    }
-
-    .lenis.lenis-stopped {
-      overflow: hidden;
-    }
-
-    .lenis.lenis-scrolling iframe {
-      pointer-events: none;
+    html {
+      background-color: #000;
     }
 
     body {
       margin: 0;
-      background-color: #000;
       color: #f5f5f5;
-      font-family: 'Inter', sans-serif;
-      overflow-x: hidden;
     }
 
-    h1,
-    h2,
-    h3 {
-      font-family: 'Space Grotesk', sans-serif;
-    }
-
-    .font-syncopate {
-      font-family: 'Syncopate', sans-serif;
-    }
-
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
+    /* Static first frame of the intro loader so something meaningful paints before JS runs. */
+    #boot-splash {
+      position: fixed;
+      inset: 0;
+      z-index: 2147483647;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
       background: #000;
+      color: #f5f5f5;
+      font-family: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     }
 
-    ::-webkit-scrollbar-thumb {
-      background: #2D1B4E;
-      border-radius: 4px;
+    #boot-splash .count {
+      font-size: 6rem;
+      line-height: 1;
+      font-weight: 700;
+      letter-spacing: -0.05em;
     }
 
-    .glass {
-      background: rgba(255, 255, 255, 0.03);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.05);
+    #boot-splash .sub {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      line-height: 1rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    @media (min-width: 768px) {
+      #boot-splash .count {
+        font-size: 12rem;
+      }
     }
   </style>
-  <script type="importmap">
-{
-  "imports": {
-    "framer-motion": "https://esm.sh/framer-motion@^12.33.0",
-    "three": "https://esm.sh/three@^0.182.0",
-    "three/examples/jsm/postprocessing/EffectComposer.js": "https://esm.sh/three@0.182.0/examples/jsm/postprocessing/EffectComposer.js",
-    "three/examples/jsm/postprocessing/RenderPass.js": "https://esm.sh/three@0.182.0/examples/jsm/postprocessing/RenderPass.js",
-    "three/examples/jsm/postprocessing/UnrealBloomPass.js": "https://esm.sh/three@0.182.0/examples/jsm/postprocessing/UnrealBloomPass.js",
-    "three/examples/jsm/postprocessing/ShaderPass.js": "https://esm.sh/three@0.182.0/examples/jsm/postprocessing/ShaderPass.js",
-    "ogl": "https://esm.sh/ogl@1.0.11",
-    "react/": "https://esm.sh/react@^19.2.4/",
-    "react": "https://esm.sh/react@^19.2.4",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
-    "@react-three/fiber": "https://esm.sh/@react-three/fiber@^9.5.0",
-    "@react-three/drei": "https://esm.sh/@react-three/drei@^10.0.0",
-    "gsap/": "https://esm.sh/gsap@^3.14.2/",
-    "gsap": "https://esm.sh/gsap@^3.14.2",
-    "gsap/ScrollTrigger": "https://esm.sh/gsap@^3.14.2/ScrollTrigger",
-    "@studio-freight/lenis": "https://esm.sh/@studio-freight/lenis@^1.0.42",
-    "three/": "https://esm.sh/three@^0.182.0/"
-  }
-}
-</script>
+  <noscript>
+    <style>#boot-splash { display: none; }</style>
+  </noscript>
 </head>
 
 <body>
-  <div id="boot-splash" aria-hidden="true"></div>
+  <div id="boot-splash" aria-hidden="true">
+    <div>
+      <div class="count">0%</div>
+      <div class="sub">Architecting Reality</div>
+    </div>
+  </div>
   <div id="root"></div>
+  <noscript>
+    <p style="padding:2rem;font-family:system-ui,sans-serif">Vedansh Agarwal — AI &amp; Software Engineer. Please enable JavaScript to view this portfolio.</p>
+  </noscript>
   <script type="module" src="/index.tsx"></script>
 </body>
 

@@ -1,197 +1,195 @@
-import React, { useState } from 'react';
-import { FileBadge, Info, ExternalLink, ShieldCheck } from 'lucide-react';
-import Beams from '../components/Beams';
-import './Certifications.css';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { ShieldCheck, BadgeCheck, Expand, X } from 'lucide-react';
+import SectionHeader from '../components/ui/SectionHeader';
+import DriftWall from '../components/DriftWall';
+import './Credentials.css';
 
+// Certificate images live in public/certifications/ — one slot per credential, 720×510 WebP (≈1.41:1, the
+// tile ratio). The Data Engineer slot holds a themed placeholder until the real certificate is added.
 const certifications = [
   {
-    title: "Best Coder (Data Structures & Algorithms)",
-    issuer: "KIET Group of Institutions (Dept. of CSE-AI/AI&ML)",
-    date: "October 2025",
-    image: "/cert-kiet-best-coder.jpg",
-    credentialUrl: "",
-    verificationUrl: ""
+    title: 'AWS Certified Data Engineer – Associate',
+    issuer: 'Amazon Web Services',
+    date: '',
+    image: '/certifications/aws-data-engineer.webp',
+    credentialUrl: 'https://www.credly.com/badges/59444275-1a59-458f-b846-419ceadb36d2/public_url',
+    verificationUrl: 'https://cp.certmetrics.com/amazon/en/public/verify/credential/ecd02bebdd8543819a4a631c450213ef',
   },
   {
-    title: "AWS Certified Cloud Practitioner",
-    issuer: "Amazon Web Services",
-    date: "Dec 2025 - Dec 2028",
-    image: "/aws-cert.jpg",
-    credentialUrl: "https://www.credly.com/badges/1323b061-3722-457a-890f-6fb707f76190/public_url",
-    verificationUrl: "https://cp.certmetrics.com/amazon/en/public/verify/credential/fbddb43c7d79400ca3212778c9b0f951"
+    title: 'AWS Certified Cloud Practitioner',
+    issuer: 'Amazon Web Services',
+    date: 'Dec 2025 - Dec 2028',
+    image: '/certifications/aws-cloud-practitioner.webp',
+    credentialUrl: 'https://www.credly.com/badges/1323b061-3722-457a-890f-6fb707f76190/public_url',
+    verificationUrl: 'https://cp.certmetrics.com/amazon/en/public/verify/credential/fbddb43c7d79400ca3212778c9b0f951',
   },
   {
-    title: "Deep Learning: Beginner to Advanced",
-    issuer: "Codebasics",
-    date: "Feb 2026",
-    image: "/cert-dl-codebasics.jpg",
-    credentialUrl: "",
-    verificationUrl: "https://codebasics.io/certificate/CB-85-540098"
+    title: 'Deep Learning: Beginner to Advanced',
+    issuer: 'Codebasics',
+    date: 'Feb 2026',
+    image: '/certifications/dl-codebasics.webp',
+    credentialUrl: '',
+    verificationUrl: 'https://codebasics.io/certificate/CB-85-540098',
   },
   {
-    title: "Intermediate Machine Learning",
-    issuer: "Kaggle",
-    date: "Jan 2026",
-    image: "/cert-kaggle-ml.jpg",
-    credentialUrl: "",
-    verificationUrl: "https://www.kaggle.com/learn/certification/vedanshagarwal2007/intermediate-machine-learning"
+    title: 'Intermediate Machine Learning',
+    issuer: 'Kaggle',
+    date: 'Jan 2026',
+    image: '/certifications/kaggle-ml.webp',
+    credentialUrl: '',
+    verificationUrl: 'https://www.kaggle.com/learn/certification/vedanshagarwal2007/intermediate-machine-learning',
   },
   {
-    title: "Master Machine Learning for Data Science",
-    issuer: "Codebasics",
-    date: "Jan 2026",
-    image: "/cert-ml-codebasics.jpg",
-    credentialUrl: "",
-    verificationUrl: "https://codebasics.io/certificate/CB-69-540098"
+    title: 'Master Machine Learning for Data Science',
+    issuer: 'Codebasics',
+    date: 'Jan 2026',
+    image: '/certifications/ml-codebasics.webp',
+    credentialUrl: '',
+    verificationUrl: 'https://codebasics.io/certificate/CB-69-540098',
   },
   {
-    title: "Python: Beginner to Advanced For Data Professionals",
-    issuer: "Codebasics",
-    date: "Jan 2025",
-    image: "/cert-python-codebasics.jpg",
-    credentialUrl: "",
-    verificationUrl: "https://codebasics.io/certificate/CB-48-540098"
-  }
+    title: 'Python: Beginner to Advanced For Data Professionals',
+    issuer: 'Codebasics',
+    date: 'Jan 2025',
+    image: '/certifications/python-codebasics.webp',
+    credentialUrl: '',
+    verificationUrl: 'https://codebasics.io/certificate/CB-48-540098',
+  },
 ];
 
-const Certifications: React.FC = () => {
-  const [activeInfo, setActiveInfo] = useState<number | null>(null);
+const wallItems = certifications.map(({ image, title, issuer }) => ({ image, title, caption: issuer }));
+type Certificate = (typeof certifications)[number];
 
-  // Removed GSAP entrance animations because ScrollTrigger fails to calculate 
-  // intersecting triggers predictably alongside Lenis smooth scrolling, trapping elements at Opacity 0.
+function CertificateViewer({ cert, onClose }: { cert: Certificate; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    const lenis = (window as any).lenis;
+    const previousOverflow = document.documentElement.style.overflow;
+    const focused = document.activeElement as HTMLElement | null;
+    lenis?.stop();
+    document.documentElement.style.overflow = 'hidden';
+    dialog?.showModal();
+    return () => {
+      dialog?.close();
+      document.documentElement.style.overflow = previousOverflow;
+      lenis?.start();
+      focused?.focus({ preventScroll: true });
+    };
+  }, []);
 
-  return (
-    <section id="certifications" className="certifications-section relative min-h-screen w-full bg-black py-24 md:py-32 overflow-hidden flex flex-col items-center">
-      {/* Background WebGL Component */}
-      <div className="absolute inset-0 z-0 pointer-events-none opacity-80" style={{ mixBlendMode: 'screen' }}>
-        <Beams
-          beamWidth={5}
-          beamHeight={30}
-          beamNumber={24}
-          lightColor="#B19EEF"
-          speed={2.5}
-          noiseIntensity={1.8}
-          scale={0.25}
-          rotation={35}
-        />
-        {/* Subtle fade overlay to ground the absolute darkness */}
-        <div className="absolute inset-0 z-10 bg-gradient-to-b from-black via-transparent to-black pointer-events-none opacity-90" />
+  return createPortal(
+    <dialog
+      ref={dialogRef}
+      className="credential-viewer"
+      aria-labelledby="credential-viewer-title"
+      onCancel={e => { e.preventDefault(); onClose(); }}
+      onClick={e => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        if (e.target === e.currentTarget && (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom)) onClose();
+      }}
+    >
+      <div className="credential-viewer__heading">
+        <div><p>{cert.issuer}</p><h3 id="credential-viewer-title">{cert.title}</h3></div>
+        <button type="button" onClick={onClose} aria-label="Close certificate" autoFocus><X size={22} /></button>
       </div>
-      <div className="certifications-entry-veil" aria-hidden="true" />
-      <div className="certifications-projects-bridge" aria-hidden="true">
-        <div className="certifications-projects-bridge__aura" />
-        <div className="certifications-projects-bridge__line" />
+      <div className="credential-viewer__image" data-lenis-prevent>
+        <img src={cert.image} alt={cert.title} width={720} height={510} />
       </div>
-
-      <div className="relative z-10 w-full max-w-7xl px-6 md:px-12 flex flex-col items-center md:items-start text-center md:text-left cert-heading">
-        <p className="mb-4 text-[10px] md:text-xs font-bold uppercase tracking-[0.55em] text-[#03b3c3]/90">
-          Certifications
-        </p>
-        <h2 className="font-syncopate text-4xl md:text-6xl lg:text-7xl font-black uppercase tracking-tighter text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.15)] mb-4">
-          Verified <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#B19EEF] to-[#03b3c3]">Credentials</span>
-        </h2>
-        <div className="h-px w-40 bg-gradient-to-r from-[#B19EEF]/80 via-[#03b3c3]/40 to-transparent mb-7" />
-        <p className="text-white/50 text-sm md:text-base font-light tracking-wide max-w-2xl mb-16 md:mb-24">
-          Certifications and recognitions across cloud, machine learning, deep learning, and problem solving.
-        </p>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 w-full">
-          {certifications.map((cert, i) => (
-            <div
-              key={i}
-              className="cert-card group relative rounded-2xl border border-white/10 bg-black/38 backdrop-blur-md overflow-visible hover:bg-white/[0.045] hover:border-white/18 transition-all duration-500 ease-out flex flex-col items-start text-left shadow-[0_0_40px_rgba(0,0,0,0.45)]"
-            >
-              <div className="absolute -inset-x-0 -bottom-32 h-64 bg-gradient-to-t from-[#B19EEF]/20 to-transparent blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none z-0 rounded-b-3xl" />
-
-              {/* Image Banner */}
-              <div className="w-full h-48 md:h-56 bg-[#1a1a24] relative overflow-hidden flex items-center justify-center border-b border-white/10 rounded-t-2xl md:rounded-t-3xl z-10 group-hover:border-white/20 transition-colors duration-500">
-                <img
-                  src={cert.image}
-                  alt={cert.title}
-                  className="w-full h-full object-cover object-center transform group-hover:scale-105 transition-transform duration-700"
-                  onError={(e) => {
-                    (e.target as HTMLImageElement).style.display = 'none';
-                  }}
-                />
-                {!cert.image && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 text-white/10 -z-10 bg-[#08080c]">
-                    <FileBadge size={48} strokeWidth={1} />
-                    <span className="text-xs uppercase tracking-widest">Image Missing</span>
-                  </div>
-                )}
-              </div>
-
-              {/* Card Body */}
-              <div className="p-6 md:p-8 flex flex-col flex-grow w-full z-10 relative">
-                <div className="flex justify-between items-start w-full mb-4 relative z-20">
-                  <span className="text-[#03b3c3]/60 font-mono text-[10px] md:text-xs tracking-[0.28em] uppercase leading-tight max-w-[80%]">
-                    {cert.issuer}
-                  </span>
-
-                  {/* Interactive Info Toggle (Only if Credential URL exists) */}
-                  {cert.credentialUrl && (
-                    <div className="relative">
-                      <button
-                        onClick={() => setActiveInfo(activeInfo === i ? null : i)}
-                        onBlur={() => setTimeout(() => setActiveInfo(null), 200)}
-                        className={`transition-colors duration-300 z-30 p-1 -m-1 rounded-full hover:bg-white/10 ${activeInfo === i ? 'text-[#B19EEF]' : 'text-white/30 hover:text-white'}`}
-                        title="More Info"
-                      >
-                        <Info size={20} strokeWidth={1.5} />
-                      </button>
-
-                      {/* Small Dropdown Menu for View Badge only */}
-                      <div
-                        className={`absolute right-0 top-full mt-2 w-48 bg-[#0a0a0f] border border-white/10 rounded-xl shadow-2xl backdrop-blur-md overflow-hidden transition-all duration-300 origin-top-right ${activeInfo === i ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-95 pointer-events-none'}`}
-                      >
-                        <div className="flex flex-col p-1">
-                          <a
-                            href={cert.credentialUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-3 px-4 py-3 text-sm text-white/70 hover:text-white hover:bg-white/5 rounded-lg transition-colors duration-200"
-                          >
-                            <ExternalLink size={16} className="text-[#B19EEF]" />
-                            View Badge
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <h3 className="font-inter text-xl md:text-2xl text-white font-medium mb-3 leading-snug group-hover:text-[#B19EEF] transition-colors duration-300 relative z-10 pointer-events-none">
-                  {cert.title}
-                </h3>
-
-                <p className={`text-white/40 font-light text-xs md:text-sm relative z-10 pointer-events-none ${cert.verificationUrl ? 'mb-6' : 'mt-auto'}`}>
-                  Issued: <span className="text-white/70 tracking-wider block mt-1">{cert.date}</span>
-                </p>
-
-                {/* Footer Action - Verify Certification */}
-                {cert.verificationUrl && (
-                  <div className="mt-auto w-full pt-5 border-t border-white/5 flex items-center justify-between">
-                    <a
-                      href={cert.verificationUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 text-xs md:text-sm font-bold uppercase tracking-widest text-[#03b3c3]/70 hover:text-[#03b3c3] group/btn transition-colors duration-300"
-                    >
-                      <span className="relative">
-                        View Certification
-                        <span className="absolute left-0 -bottom-1 w-0 h-[1px] bg-[#03b3c3] transition-all duration-300 group-hover/btn:w-full" />
-                      </span>
-                      <ShieldCheck size={16} className="opacity-70 group-hover/btn:opacity-100 group-hover/btn:translate-x-1 transition-all duration-300" />
-                    </a>
-                  </div>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+      <div className="credential-viewer__footer">
+        <span>{cert.date || 'Cloud & data engineering'}</span>
+        {cert.verificationUrl && <a href={cert.verificationUrl} target="_blank" rel="noopener noreferrer"><ShieldCheck size={16} />Verify credential<span className="sr-only"> (opens in a new tab)</span></a>}
       </div>
-    </section>
+    </dialog>, document.body,
   );
 }
+
+type WallLayout = { columns: number; tileWidth: number; tileHeight: number; tilt: number; parallax: number };
+
+function useWallLayout(): WallLayout {
+  const read = (): WallLayout => {
+    const fine = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    if (window.matchMedia('(min-width: 1024px)').matches) return { columns: 5, tileWidth: 240, tileHeight: 170, tilt: 14, parallax: fine ? 0.4 : 0 };
+    if (window.matchMedia('(min-width: 640px)').matches) return { columns: 3, tileWidth: 220, tileHeight: 156, tilt: 11, parallax: fine ? 0.3 : 0 };
+    return { columns: 2, tileWidth: 170, tileHeight: 120, tilt: 8, parallax: 0 };
+  };
+  const [layout, setLayout] = useState<WallLayout>(read);
+  useEffect(() => {
+    const queries = ['(min-width: 1024px)', '(min-width: 640px)', '(hover: hover) and (pointer: fine)'].map(q => window.matchMedia(q));
+    const onChange = () => setLayout(read());
+    queries.forEach(q => q.addEventListener('change', onChange));
+    return () => queries.forEach(q => q.removeEventListener('change', onChange));
+  }, []);
+  return layout;
+}
+
+const Certifications: React.FC = () => {
+  const layout = useWallLayout();
+  const [selected, setSelected] = useState<number | null>(null);
+  const closeViewer = useCallback(() => setSelected(null), []);
+  return (
+    <section id="certifications" aria-labelledby="certifications-title" className="section credentials-section">
+      <div className="section-inner">
+        <SectionHeader
+          id="certifications-title" index="08" eyebrow="Certifications" title="Verified" accent="Credentials"
+          description="Certifications and credentials earned through continuous learning and technical development."
+        />
+
+        <div data-reveal="fade" className="certificate-wall-stage relative left-1/2 h-[540px] w-screen -translate-x-1/2 md:h-[620px]">
+          <DriftWall
+            items={wallItems}
+            columns={layout.columns}
+            tileWidth={layout.tileWidth}
+            tileHeight={layout.tileHeight}
+            gap={16}
+            radius={8}
+            tilt={layout.tilt}
+            turn={-12}
+            perspective={1200}
+            depth={120}
+            speed={26}
+            variance={0.4}
+            parallax={layout.parallax}
+            lift={48}
+            fade={0.7}
+            dim={0.6}
+            grayscale
+            overlayColor="var(--color-ink)"
+            pauseOnHover
+            label="Certificate wall. Tap or focus a certificate to bring it forward."
+          />
+        </div>
+
+        <div className="credential-collection-heading"><h3>The collection</h3><span>{certifications.length} credentials</span></div>
+        <ul className="credential-collection" aria-label="All certifications">
+          {certifications.map((cert, index) => (
+            <li key={cert.title} data-reveal>
+              <article className="credential-card">
+                <button type="button" className="credential-card__preview" onClick={() => setSelected(index)} aria-label={`View ${cert.title} certificate`}>
+                  <img src={cert.image} alt={`${cert.title} certificate preview`} loading="lazy" decoding="async" width={720} height={510} />
+                  <span className="credential-card__expand"><Expand size={15} />View certificate</span>
+                </button>
+                <div className="credential-card__body">
+                  <div className="credential-card__issuer"><span className="credential-card__monogram" aria-hidden="true">{cert.issuer === 'Amazon Web Services' ? 'aws' : cert.issuer === 'Kaggle' ? 'k' : 'cb'}</span><span>{cert.issuer}</span></div>
+                  <h3>{cert.title}</h3>
+                  <p className="credential-card__date">{cert.date || 'Cloud & data engineering'}</p>
+                  <div className="credential-card__footer">
+                    <button type="button" onClick={() => setSelected(index)}>View certificate<Expand size={14} /><span className="sr-only">: {cert.title}</span></button>
+                    <div>
+                      {cert.verificationUrl && <a href={cert.verificationUrl} target="_blank" rel="noopener noreferrer"><ShieldCheck size={15} />Verify<span className="sr-only"> {cert.title} (opens in a new tab)</span></a>}
+                      {cert.credentialUrl && <a href={cert.credentialUrl} target="_blank" rel="noopener noreferrer"><BadgeCheck size={15} />Badge<span className="sr-only"> for {cert.title} (opens in a new tab)</span></a>}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {selected !== null && <CertificateViewer cert={certifications[selected]} onClose={closeViewer} />}
+    </section>
+  );
+};
 
 export default Certifications;

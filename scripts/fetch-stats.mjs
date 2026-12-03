@@ -473,13 +473,18 @@ async function fetchGitHub(login, now, timeZone, token, previous = {}) {
 export async function collectStats({ previous = {}, configuration = process.env } = {}) {
   const now = new Date();
   const setting = key => (configuration[key] || '').trim();
+  // Hosted builds do not load the developer's ignored .env. Missing variables should use
+  // the checked-in public profile handles, not overwrite every saved platform with null.
+  // An explicitly empty variable still lets the owner disable a platform intentionally.
+  const username = (key, platform, field = 'username') =>
+    Object.hasOwn(configuration, key) ? setting(key) : (previous[platform]?.[field] || '');
   const timeZone = setting('STATS_TIMEZONE') || 'Asia/Kolkata';
 
   const jobs = {
-    leetcode: [setting('LEETCODE_USERNAME'), (u) => fetchLeetCode(u, now, previous.leetcode)],
-    codeforces: [setting('CODEFORCES_HANDLE'), (u) => fetchCodeforces(u, now, timeZone)],
-    codechef: [setting('CODECHEF_USERNAME'), (u) => fetchCodeChef(u, now, timeZone)],
-    github: [setting('GITHUB_USERNAME'), (u) => fetchGitHub(u, now, timeZone, setting('GITHUB_TOKEN') || setting('GH_STATS_TOKEN'), previous.github)],
+    leetcode: [username('LEETCODE_USERNAME', 'leetcode'), (u) => fetchLeetCode(u, now, previous.leetcode)],
+    codeforces: [username('CODEFORCES_HANDLE', 'codeforces', 'handle'), (u) => fetchCodeforces(u, now, timeZone)],
+    codechef: [username('CODECHEF_USERNAME', 'codechef'), (u) => fetchCodeChef(u, now, timeZone)],
+    github: [username('GITHUB_USERNAME', 'github'), (u) => fetchGitHub(u, now, timeZone, setting('GITHUB_TOKEN') || setting('GH_STATS_TOKEN'), previous.github)],
   };
 
   const out = { generatedAt: now.toISOString(), timezone: timeZone };

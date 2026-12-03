@@ -67,13 +67,29 @@ test('live stats and fallback behavior', async t => {
     for (const key of ['leetcode', 'codeforces', 'codechef', 'github']) assert.equal(result[key], null);
   });
 
+  await t.test('a hosted build without username variables keeps the saved profile handles', async () => {
+    globalThis.fetch = async () => { throw new Error('upstream unavailable'); };
+    const result = await collectStats({ configuration: {}, previous: fresh });
+    for (const key of ['leetcode', 'codeforces', 'codechef', 'github']) {
+      assert.ok(result[key], `${key} should not disappear`);
+      assert.equal(result[key].stale, true);
+      assert.equal(result[key].fetchedAt, fresh[key].fetchedAt);
+    }
+  });
+
+  await t.test('explicitly empty usernames still disable a profile', async () => {
+    const disabled = Object.fromEntries(Object.keys(configuration).map(key => [key, '']));
+    const result = await collectStats({ configuration: disabled, previous: fresh });
+    for (const key of ['leetcode', 'codeforces', 'codechef', 'github']) assert.equal(result[key], null);
+  });
+
   await t.test('optional query failure keeps existing LeetCode history', async () => {
     globalThis.fetch = async (url, init) => {
       if (String(url).includes('leetcode') && !JSON.parse(init.body).query.includes('allQuestionsCount')) throw new Error('optional query failed');
       return upstream(url, init);
     };
     const previous = { ...fresh, leetcode: { ...fresh.leetcode, history: [{ t: 1, rating: 1700, name: 'Past contest' }] } };
-    const result = await collectStats({ configuration: { LEETCODE_USERNAME: 'test-user' }, previous });
+    const result = await collectStats({ configuration: { LEETCODE_USERNAME: 'test-user', CODEFORCES_HANDLE: '', CODECHEF_USERNAME: '', GITHUB_USERNAME: '' }, previous });
     assert.equal(result.leetcode.solved.total, 99);
     assert.deepEqual(result.leetcode.history, previous.leetcode.history);
     assert.equal(result.leetcode.stale, true);

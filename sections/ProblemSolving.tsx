@@ -186,7 +186,14 @@ const ProblemSolving: React.FC = () => {
 
   const { leetcode: lc, codeforces: cf, codechef: cc } = data;
   if (!lc && !cf && !cc) {
-    if (!import.meta.env.DEV) return null;
+    if (!import.meta.env.DEV) return (
+      <section id="problem-solving" aria-labelledby="problem-solving-title" className="section">
+        <div className="section-inner">
+          <SectionHeader id="problem-solving-title" index="05" eyebrow="Problem Solving" title="Problem" accent="Solving" />
+          <p className="card p-8 text-center text-white/60" role="status">Coding profiles are temporarily unavailable. Please check back soon.</p>
+        </div>
+      </section>
+    );
     return (
       <section id="problem-solving" className="section">
         <div className="section-inner">
